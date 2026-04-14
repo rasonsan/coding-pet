@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitling — Rasmus' Coding Pet</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f5f4f0;
+      --bg2:      #eceae4;
+      --bg3:      #ffffff;
+      --text:     #1a1a18;
+      --text2:    #5a5a56;
+      --text3:    #9a9a94;
+      --border:   rgba(0,0,0,0.10);
+      --border2:  rgba(0,0,0,0.18);
+      --radius:   10px;
+      --radius-lg:14px;
+      --success-bg: #eaf3de;
+      --success-text: #3b6d11;
+      --success-border: rgba(59,109,17,0.3);
+      --info-bg:  #e6f1fb;
+      --info-text:#185fa5;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:      #1c1c1a;
+        --bg2:     #252523;
+        --bg3:     #2e2e2b;
+        --text:    #f0ede6;
+        --text2:   #a0a09a;
+        --text3:   #606058;
+        --border:  rgba(255,255,255,0.08);
+        --border2: rgba(255,255,255,0.15);
+        --success-bg: #173404;
+        --success-text:#c0dd97;
+        --success-border:rgba(192,221,151,0.25);
+        --info-bg: #042c53;
+        --info-text:#85b7eb;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .page-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--bg3);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 1rem;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.25rem;
+    }
+
+    .pet-name { font-size: 22px; font-weight: 500; color: var(--text); }
+    .pet-stage-name { font-size: 13px; color: var(--text2); margin-top: 2px; }
+
+    .stage-badge {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius);
+      background: var(--info-bg);
+      color: var(--info-text);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat {
+      background: var(--bg2);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+    .stat-value { font-size: 22px; font-weight: 500; color: var(--text); }
+    .stat-unit  { font-size: 10px; color: var(--text3); }
+
+    .pet-stage {
+      background: var(--bg2);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .mood { font-size: 13px; color: var(--text2); font-style: italic; text-align: center; max-width: 260px; line-height: 1.6; }
+
+    .xp-wrap { width: 100%; max-width: 280px; }
+    .xp-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text3); margin-bottom: 5px; }
+    .xp-bg { height: 8px; background: var(--bg3); border: 0.5px solid var(--border); border-radius: 99px; overflow: hidden; }
+    .xp-fill { height: 100%; border-radius: 99px; transition: width 0.5s ease; }
+
+    .streak-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 1rem; }
+    .streak-day { width: 20px; height: 20px; border-radius: 4px; border: 0.5px solid var(--border); transition: background 0.2s; }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    input[type="number"]:focus { border-color: #7F77DD; }
+
+    .type-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .type-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text2);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .type-btn.active {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: transparent;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 0.5px solid var(--border2);
+      background: var(--bg2);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      margin-bottom: 8px;
+    }
+
+    .btn:hover { opacity: 0.75; }
+
+    .btn-green {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--text3);
+      border-color: var(--border);
+      font-size: 12px;
+    }
+
+    .import-hint { font-size: 12px; color: var(--text3); text-align: center; line-height: 1.6; margin-top: 6px; }
+
+    #fileInput { display: none; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--border);
+      font-size: 13px;
+    }
+
+    .history-item:last-child { border-bottom: none; }
+    .h-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .h-date { color: var(--text3); min-width: 48px; }
+    .h-type { color: var(--text2); }
+    .h-xp   { margin-left: auto; font-weight: 500; }
+    .h-mins { font-size: 11px; color: var(--text3); font-weight: 400; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--bg3);
+      border: 0.5px solid var(--border2);
+      border-radius: var(--radius);
+      padding: 10px 20px;
+      font-size: 13px;
+      color: var(--text);
+      transition: transform 0.3s ease;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .divider { height: 0.5px; background: var(--border); margin: 1rem 0; }
+  </style>
+</head>
+<body>
+
+<div class="page-title">Rasmus' Coding Pet</div>
+
+<div class="card">
+  <div class="top-bar">
+    <div>
+      <div class="pet-name">Bitling</div>
+      <div class="pet-stage-name" id="stageName">Muna</div>
+    </div>
+    <div class="stage-badge" id="stageBadge">Tase 1</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-label">XP kokku</div>
+      <div class="stat-value" id="statXP">0</div>
+      <div class="stat-unit">punkti</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Seeria</div>
+      <div class="stat-value" id="statStreak">0</div>
+      <div class="stat-unit">päeva</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Täna</div>
+      <div class="stat-value" id="statToday">0</div>
+      <div class="stat-unit">min</div>
+    </div>
+  </div>
+
+  <div class="pet-stage">
+    <svg id="petSVG" viewBox="0 0 120 120" width="110" height="110" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="mood" id="mood">Ootan sind... Alusta kodeerimist!</div>
+    <div class="xp-wrap">
+      <div class="xp-labels">
+        <span>XP</span>
+        <span id="xpLabel">0 / 60</span>
+      </div>
+      <div class="xp-bg">
+        <div class="xp-fill" id="xpFill" style="width:0%;background:#7F77DD;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="streak-row" id="streakRow"></div>
+</div>
+
+<div class="card">
+  <div class="section-label">Logi sessioon</div>
+  <input type="number" id="minsInput" placeholder="Minuteid (nt 45)" min="1" max="480" />
+  <div class="type-row">
+    <button class="type-btn active" data-type="python" onclick="selType(this)">Python</button>
+    <button class="type-btn" data-type="bash" onclick="selType(this)">Bash / Linux</button>
+    <button class="type-btn" data-type="ctf" onclick="selType(this)">CTF / hacking</button>
+    <button class="type-btn" data-type="other" onclick="selType(this)">Muu</button>
+  </div>
+  <button class="btn" onclick="logSession()">+ Lisa sessioon</button>
+</div>
+
+<div class="card">
+  <div class="section-label">Impordi GitHubist</div>
+  <input type="file" id="fileInput" accept=".json" onchange="importJSON(event)" />
+  <button class="btn btn-green" onclick="document.getElementById('fileInput').click()">Lae coding_pet_import.json</button>
+  <div class="import-hint">Käivita skript terminalis → lae JSON siia → XP lisatakse automaatselt</div>
+</div>
+
+<div class="card">
+  <div class="section-label">Ajalugu</div>
+  <div id="historyList"><div style="font-size:13px;color:var(--text3);">Veel pole midagi logitud.</div></div>
+  <div class="divider"></div>
+  <button class="btn btn-danger" onclick="resetPet()">Lähtesta lemmikloom</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STAGES = [
+  { name:"Muna",           label:"Tase 1", xp:60,       color:"#AFA9EC", mood:["Ootan sind... Alusta kodeerimist!","Kodeeri natuke ja ma koorun!"] },
+  { name:"Tibuke",         label:"Tase 2", xp:200,      color:"#1D9E75", mood:["Kasvamas! Jätka nii!","Python-harjutus läks hästi!","Bash skriptid on lahedus!"] },
+  { name:"Noor dragon",    label:"Tase 3", xp:500,      color:"#D85A30", mood:["Suur edasiminek!","CTF challenge ootab sind!","Streak kasvab — ära katkesta!"] },
+  { name:"Dragon",         label:"Tase 4", xp:1200,     color:"#378ADD", mood:["Oled päris hea kodeerija!","Küberjulgeoleku meister kasvamas!","Tee täna üks OverTheWire tase!"] },
+  { name:"Legendi dragon", label:"Tase 5", xp:Infinity, color:"#BA7517", mood:["Legendi tase! Oled meister!","Rasmus — sa oled päris pro!","Maailm vajab sinu oskusi."] }
+];
+const TC = { python:"#7F77DD", bash:"#1D9E75", ctf:"#D85A30", other:"#888780" };
+const TL = { python:"Python", bash:"Bash/Linux", ctf:"CTF/hacking", other:"Muu" };
+const MULT = { python:1.0, bash:1.2, ctf:1.5, other:1.0 };
+
+let S = JSON.parse(localStorage.getItem('bitling') || 'null') || { xp:0, history:[], type:"python" };
+
+function save() { try { localStorage.setItem('bitling', JSON.stringify(S)); } catch(e){} }
+function today() { return new Date().toISOString().slice(0,10); }
+function stageIdx(xp) { for(let i=0;i<STAGES.length;i++) if(xp<STAGES[i].xp) return i; return STAGES.length-1; }
+
+function selType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  S.type = btn.dataset.type;
+}
+
+function logSession() {
+  const m = parseInt(document.getElementById('minsInput').value);
+  if(!m||m<1){ toast("Sisesta minutite arv!"); return; }
+  const xp = Math.round(m*(MULT[S.type]||1));
+  S.xp += xp;
+  S.history.unshift({ date:today(), mins:m, type:S.type, xp });
+  if(S.history.length>60) S.history.pop();
+  save(); document.getElementById('minsInput').value='';
+  render(); toast("+"+xp+" XP lisatud!");
+}
+
+function importJSON(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!Array.isArray(data.history)) { toast("Vale faili formaat!"); return; }
+      const existing = new Set(S.history.map(h=>h.date+h.type));
+      let added=0, addedXP=0;
+      for(const h of data.history) {
+        if(!existing.has(h.date+h.type)) {
+          S.history.push(h); S.xp+=h.xp; addedXP+=h.xp; added++;
+        }
+      }
+      S.history.sort((a,b)=>b.date.localeCompare(a.date));
+      if(S.history.length>60) S.history.length=60;
+      save(); render();
+      toast(added>0 ? added+" sessioon(i) imporditud! +"+addedXP+" XP" : "Kõik sessioonid juba olemas.");
+    } catch { toast("Viga faili lugemisel!"); }
+    e.target.value='';
+  };
+  r.readAsText(file);
+}
+
+function resetPet() {
+  if(!confirm('Kustuta kõik andmed?')) return;
+  S={xp:0,history:[],type:"python"}; save(); render(); toast("Andmed kustutatud.");
+}
+
+function toast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+function streak(history) {
+  if(!history.length) return 0;
+  const days=[...new Set(history.map(h=>h.date))].sort().reverse();
+  let s=0,cur=new Date(today());
+  for(const d of days){ const diff=Math.round((cur-new Date(d))/86400000); if(diff<=1){s++;cur=new Date(d);}else break; }
+  return s;
+}
+
+function drawPet(si) {
+  const svg=document.getElementById('petSVG');
+  const c=STAGES[si].color, cx=60, cy=62;
+  if(si===0){
+    svg.innerHTML=`<ellipse cx="${cx}" cy="${cy+4}" rx="28" ry="34" fill="${c}" opacity="0.18" stroke="${c}" stroke-width="1.5"/><ellipse cx="${cx}" cy="${cy+4}" rx="22" ry="28" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="1"/><ellipse cx="${cx-6}" cy="${cy-10}" rx="5" ry="7" fill="#fff" opacity="0.22"/>`;
+  } else if(si===1){
+    svg.innerHTML=`<circle cx="${cx}" cy="${cy+8}" r="22" fill="${c}" opacity="0.25" stroke="${c}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy-2}" r="16" fill="${c}" opacity="0.5" stroke="${c}" stroke-width="1.2"/><circle cx="${cx-5}" cy="${cy-5}" r="3" fill="#333" opacity="0.7"/><circle cx="${cx+5}" cy="${cy-5}" r="3" fill="#333" opacity="0.7"/><polygon points="${cx},${cy+2} ${cx-4},${cy+8} ${cx+4},${cy+8}" fill="#EF9F27" opacity="0.9"/><line x1="${cx-22}" y1="${cy+10}" x2="${cx-30}" y2="${cy+20}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><line x1="${cx+22}" y1="${cy+10}" x2="${cx+30}" y2="${cy+20}" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  } else if(si===2){
+    svg.innerHTML=`<ellipse cx="${cx}" cy="${cy+10}" rx="26" ry="18" fill="${c}" opacity="0.2" stroke="${c}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy-4}" r="20" fill="${c}" opacity="0.4" stroke="${c}" stroke-width="1.5"/><polygon points="${cx-10},${cy-22} ${cx-4},${cy-30} ${cx+2},${cy-22}" fill="${c}" opacity="0.7"/><polygon points="${cx+4},${cy-24} ${cx+10},${cy-32} ${cx+16},${cy-22}" fill="${c}" opacity="0.6"/><circle cx="${cx-7}" cy="${cy-7}" r="3.5" fill="#222" opacity="0.75"/><circle cx="${cx+7}" cy="${cy-7}" r="3.5" fill="#222" opacity="0.75"/><path d="M${cx-6},${cy+4} Q${cx},${cy+10} ${cx+6},${cy+4}" fill="none" stroke="#222" stroke-width="1.2" stroke-linecap="round" opacity="0.5"/><line x1="${cx-26}" y1="${cy+14}" x2="${cx-38}" y2="${cy+28}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity="0.7"/><line x1="${cx+26}" y1="${cy+14}" x2="${cx+38}" y2="${cy+28}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity="0.7"/>`;
+  } else if(si===3){
+    svg.innerHTML=`<ellipse cx="${cx}" cy="${cy+14}" rx="30" ry="16" fill="${c}" opacity="0.15" stroke="${c}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy-2}" r="26" fill="${c}" opacity="0.35" stroke="${c}" stroke-width="1.5"/><polygon points="${cx-14},${cy-24} ${cx-6},${cy-38} ${cx+2},${cy-24}" fill="${c}" opacity="0.8"/><polygon points="${cx+6},${cy-26} ${cx+14},${cy-40} ${cx+22},${cy-24}" fill="${c}" opacity="0.75"/><circle cx="${cx-9}" cy="${cy-6}" r="5" fill="#111" opacity="0.8"/><circle cx="${cx+9}" cy="${cy-6}" r="5" fill="#111" opacity="0.8"/><circle cx="${cx-7}" cy="${cy-8}" r="2" fill="#fff" opacity="0.7"/><circle cx="${cx+11}" cy="${cy-8}" r="2" fill="#fff" opacity="0.7"/><path d="M${cx-8},${cy+8} Q${cx},${cy+16} ${cx+8},${cy+8}" fill="none" stroke="#222" stroke-width="1.5" stroke-linecap="round" opacity="0.6"/><line x1="${cx-30}" y1="${cy+16}" x2="${cx-44}" y2="${cy+32}" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="0.7"/><line x1="${cx+30}" y1="${cy+16}" x2="${cx+44}" y2="${cy+32}" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="0.7"/>`;
+  } else {
+    svg.innerHTML=`<ellipse cx="${cx}" cy="${cy+16}" rx="32" ry="16" fill="${c}" opacity="0.12" stroke="${c}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy-4}" r="28" fill="${c}" opacity="0.3" stroke="${c}" stroke-width="2"/><polygon points="${cx-16},${cy-28} ${cx-7},${cy-46} ${cx+2},${cy-28}" fill="${c}" opacity="0.9"/><polygon points="${cx+6},${cy-30} ${cx+16},${cy-48} ${cx+26},${cy-28}" fill="${c}" opacity="0.85"/><circle cx="${cx-10}" cy="${cy-8}" r="6" fill="#111" opacity="0.85"/><circle cx="${cx+10}" cy="${cy-8}" r="6" fill="#111" opacity="0.85"/><circle cx="${cx-8}" cy="${cy-10}" r="2.5" fill="#fff" opacity="0.8"/><circle cx="${cx+12}" cy="${cy-10}" r="2.5" fill="#fff" opacity="0.8"/><path d="M${cx-10},${cy+10} Q${cx},${cy+20} ${cx+10},${cy+10}" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" opacity="0.7"/><path d="M${cx-4},${cy+20} Q${cx-10},${cy+36} ${cx-4},${cy+44} Q${cx+2},${cy+38} ${cx},${cy+28} Q${cx+6},${cy+40} ${cx+4},${cy+48}" fill="none" stroke="#EF9F27" stroke-width="3" stroke-linecap="round" opacity="0.8"/><line x1="${cx-32}" y1="${cy+18}" x2="${cx-48}" y2="${cy+36}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity="0.7"/><line x1="${cx+32}" y1="${cy+18}" x2="${cx+48}" y2="${cy+36}" stroke="${c}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>`;
+  }
+}
+
+function render() {
+  const xp=S.xp, si=stageIdx(xp), st=STAGES[si];
+  const prevXP=si>0?STAGES[si-1].xp:0;
+  const nextXP=st.xp===Infinity?prevXP+500:st.xp;
+  const pct=st.xp===Infinity?100:Math.min(100,Math.round((xp-prevXP)/(nextXP-prevXP)*100));
+
+  document.getElementById('stageName').textContent=st.name;
+  document.getElementById('stageBadge').textContent=st.label;
+  document.getElementById('statXP').textContent=xp;
+  document.getElementById('statStreak').textContent=streak(S.history);
+  document.getElementById('statToday').textContent=S.history.filter(h=>h.date===today()).reduce((a,b)=>a+b.mins,0);
+  document.getElementById('mood').textContent=st.mood[Math.floor(Math.random()*st.mood.length)];
+  document.getElementById('xpLabel').textContent=xp+" / "+(st.xp===Infinity?"MAX":nextXP);
+  document.getElementById('xpFill').style.width=pct+"%";
+  document.getElementById('xpFill').style.background=st.color;
+  drawPet(si);
+
+  const row=document.getElementById('streakRow');
+  row.innerHTML='';
+  const active=new Set(S.history.map(h=>h.date));
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i);
+    const ds=d.toISOString().slice(0,10);
+    const dot=document.createElement('div');
+    dot.className='streak-day'; dot.title=ds;
+    dot.style.background=active.has(ds)?st.color:'var(--bg2)';
+    row.appendChild(dot);
+  }
+
+  const hl=document.getElementById('historyList');
+  if(!S.history.length){ hl.innerHTML='<div style="font-size:13px;color:var(--text3);">Veel pole midagi logitud.</div>'; return; }
+  hl.innerHTML=S.history.slice(0,10).map(h=>`
+    <div class="history-item">
+      <div class="h-dot" style="background:${TC[h.type]||'#888'}"></div>
+      <span class="h-date">${h.date.slice(5)}</span>
+      <span class="h-type">${TL[h.type]||h.type}</span>
+      <span class="h-xp" style="color:${TC[h.type]||'#888'}">${h.mins} min <span class="h-mins">(+${h.xp} XP)</span></span>
+    </div>
+  `).join('');
+}
+
+render();
+</script>
+</body>
+</html>
